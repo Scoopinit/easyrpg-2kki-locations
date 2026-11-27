@@ -34,6 +34,10 @@ jobs:
           # Show the folder layout in the log, so we can fix paths if needed
           find buildscripts/android -maxdepth 3 -type d | head -60
 
+          # Placeholder: the FluidSynth package lists a program that isn't included
+          mkdir -p buildscripts/android/arm64-v8a-toolchain/bin
+          touch buildscripts/android/arm64-v8a-toolchain/bin/fluidsynth
+          
       - name: Configure
         run: |
           export EASYRPG_BUILDSCRIPTS="$PWD/buildscripts"
