@@ -1,0 +1,59 @@
+# Builds the EasyRPG libretro core for Android (64-bit ARM phones).
+# Run it from the Actions tab -> "Build Android libretro core" -> "Run workflow".
+# The finished core is attached to the run as a downloadable artifact.
+
+name: Build Android libretro core
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    env:
+      PRESET: android-arm64-v8a-libretro-release
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build
+
+      - name: Download EasyRPG prebuilt Android libraries
+        run: |
+          mkdir -p buildscripts/android
+          curl -fL -o android_toolchain.tar.gz \
+            https://ci.easyrpg.org/job/toolchain-android/lastSuccessfulBuild/artifact/android_toolchain.tar.gz
+          tar xzf android_toolchain.tar.gz -C buildscripts/android
+          # Show the folder layout in the log, so we can fix paths if needed
+          find buildscripts/android -maxdepth 3 -type d | head -60
+
+      - name: Configure
+        run: |
+          export EASYRPG_BUILDSCRIPTS="$PWD/buildscripts"
+          echo "Using NDK at: $ANDROID_NDK_LATEST_HOME"
+          cmake --preset "$PRESET" \
+            -DPLAYER_BUILD_LIBLCF=ON \
+            -DCMAKE_ANDROID_NDK="$ANDROID_NDK_LATEST_HOME" \
+            -DPLAYER_VERSION_APPEND=2kki-locations
+
+      - name: Build
+        run: cmake --build --preset "$PRESET"
+
+      - name: Collect the core
+        run: |
+          mkdir -p out
+          cp "build/$PRESET/easyrpg_libretro.so" out/easyrpg_libretro_android.so
+          ls -la out
+
+      - name: Upload the core
+        uses: actions/upload-artifact@v4
+        with:
+          name: easyrpg_libretro_android-arm64
+          path: out/easyrpg_libretro_android.so
