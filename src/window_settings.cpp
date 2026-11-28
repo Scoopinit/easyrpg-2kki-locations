@@ -661,7 +661,7 @@ void Window_Settings::RefreshButtonList() {
 		case 1:
 			buttons = {Input::SETTINGS_MENU, Input::TOGGLE_FPS, Input::TOGGLE_FULLSCREEN, Input::TOGGLE_ZOOM,
 				Input::TAKE_SCREENSHOT, Input::RESET, Input::FAST_FORWARD_A, Input::FAST_FORWARD_B,
-				Input::PAGE_UP, Input::PAGE_DOWN };
+				Input::PAGE_UP, Input::PAGE_DOWN, Input::SHOW_LOCATION };
 			break;
 		case 2:
 			buttons = {	Input::DEBUG_MENU, Input::DEBUG_THROUGH, Input::DEBUG_SAVE, Input::DEBUG_ABORT_EVENT,

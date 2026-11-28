@@ -1,0 +1,24 @@
+# Generates locations.txt (Yume 2kki location names) from Yume Wiki and
+# ynoproject/ynolocations. Run it from the Actions tab whenever 2kki updates.
+# Download the artifact and put locations.txt in your Yume 2kki game folder.
+
+name: Generate 2kki locations file
+
+on:
+  workflow_dispatch:
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Generate locations.txt
+        run: python3 tools/2kki/make_locations.py locations.txt
+
+      - name: Upload locations.txt
+        uses: actions/upload-artifact@v4
+        with:
+          name: locations
+          path: locations.txt

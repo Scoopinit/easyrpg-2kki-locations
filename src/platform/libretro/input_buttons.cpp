@@ -36,6 +36,7 @@ Input::ButtonMappingArray Input::GetDefaultButtonMappings() {
 		{SHIFT, Keys::JOY_Y},
 		{N0, Keys::JOY_LSTICK},
 		{N5, Keys::JOY_RSTICK},
+		{SHOW_LOCATION, Keys::JOY_RSTICK},
 		{DEBUG_ABORT_EVENT, Keys::JOY_SHOULDER_LEFT},
 		{DEBUG_SAVE, Keys::JOY_SHOULDER_RIGHT},
 		{SETTINGS_MENU, Keys::JOY_START},

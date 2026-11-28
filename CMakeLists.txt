@@ -148,6 +148,8 @@ add_library(${PROJECT_NAME} OBJECT
 	src/font.h
 	src/fps_overlay.cpp
 	src/fps_overlay.h
+	src/location_overlay.cpp
+	src/location_overlay.h
 	src/frame.cpp
 	src/frame.h
 	src/game_actor.cpp

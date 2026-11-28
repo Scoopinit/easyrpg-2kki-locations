@@ -329,6 +329,9 @@ void Player::UpdateInput() {
 	if (Input::IsSystemTriggered(Input::TOGGLE_ZOOM)) {
 		DisplayUi->ToggleZoom();
 	}
+	if (Input::IsSystemTriggered(Input::SHOW_LOCATION)) {
+		Graphics::ToggleLocationOverlay();
+	}
 	float speed = 1.0;
 	if (Input::IsSystemPressed(Input::FAST_FORWARD_A)) {
 		speed = Input::GetInputSource()->GetConfig().speed_modifier_a.Get();

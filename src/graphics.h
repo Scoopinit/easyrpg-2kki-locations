@@ -48,6 +48,9 @@ namespace Graphics {
 	 */
 	void Update();
 
+	/** Shows the current location name again, or hides it. */
+	void ToggleLocationOverlay();
+
 	void Draw(Bitmap& dst);
 
 	void LocalDraw(Bitmap& dst, Drawable::Z_t min_z, Drawable::Z_t max_z);

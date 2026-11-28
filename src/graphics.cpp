@@ -24,6 +24,7 @@
 #include "cache.h"
 #include "player.h"
 #include "fps_overlay.h"
+#include "location_overlay.h"
 #include "message_overlay.h"
 #include "transition.h"
 #include "scene.h"
@@ -40,6 +41,7 @@ namespace Graphics {
 
 	std::unique_ptr<MessageOverlay> message_overlay;
 	std::unique_ptr<FpsOverlay> fps_overlay;
+	std::unique_ptr<LocationOverlay> location_overlay;
 
 	std::string window_title_key;
 }
@@ -50,9 +52,11 @@ void Graphics::Init() {
 
 	message_overlay = std::make_unique<MessageOverlay>();
 	fps_overlay = std::make_unique<FpsOverlay>();
+	location_overlay = std::make_unique<LocationOverlay>();
 }
 
 void Graphics::Quit() {
+	location_overlay.reset();
 	fps_overlay.reset();
 	message_overlay.reset();
 
@@ -68,6 +72,14 @@ void Graphics::Update() {
 	//Update Graphics:
 	if (fps_overlay->Update()) {
 		UpdateTitle();
+	}
+
+	location_overlay->Update();
+}
+
+void Graphics::ToggleLocationOverlay() {
+	if (location_overlay) {
+		location_overlay->Toggle();
 	}
 }
 
