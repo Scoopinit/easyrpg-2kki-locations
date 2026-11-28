@@ -151,7 +151,10 @@ def main():
             coords = None
             if isinstance(item, dict) and isinstance(item.get("coords"), dict):
                 c = item["coords"]
-                coords = (c["x1"], c["y1"], c["x2"], c["y2"])
+                # -1 on an axis means "the whole width/height of the map"
+                x1, x2 = (0, 99999) if c["x1"] < 0 else (c["x1"], c["x2"])
+                y1, y2 = (0, 99999) if c["y1"] < 0 else (c["y1"], c["y2"])
+                coords = (x1, y1, x2, y2)
             new.append((coords, name))
         if new:
             entries[map_id] = new
