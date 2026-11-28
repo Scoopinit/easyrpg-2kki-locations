@@ -112,14 +112,20 @@ def main():
     # 1. Wiki Map IDs pages
     print("Reading Map IDs index...", file=sys.stderr)
     index = wiki_wikitext(INDEX_PAGE)
-    ranges = sorted(set(re.findall(r"Map[ _]IDs/(\d{4}-\d{4})", index)))
+    # Sub-pages are linked as e.g. [[/0001-0400]]; collect every NNNN-NNNN range
+    ranges = sorted(set(re.findall(r"(\d{4}-\d{4})", index)))
     if not ranges:
-        raise RuntimeError("No Map IDs sub-pages found on the index page")
+        # Fall back to the known 400-map page size
+        ranges = [f"{start:04d}-{start + 399:04d}" for start in range(1, 6000, 400)]
 
     names = {}
     for r in ranges:
         print(f"Reading Map IDs/{r}...", file=sys.stderr)
-        page = wiki_wikitext(f"{INDEX_PAGE}/{r}")
+        try:
+            page = wiki_wikitext(f"{INDEX_PAGE}/{r}")
+        except RuntimeError:
+            print("  (page does not exist, skipping)", file=sys.stderr)
+            continue
         found = parse_map_ids_page(page)
         print(f"  {len(found)} accessible maps", file=sys.stderr)
         names.update(found)
