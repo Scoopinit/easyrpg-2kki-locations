@@ -35,7 +35,8 @@
  * does nothing.
  *
  * File format, one entry per line, tab separated:
- *   map_id <TAB> x1 <TAB> y1 <TAB> x2 <TAB> y2 <TAB> name
+ *   map_id <TAB> x1 <TAB> y1 <TAB> x2 <TAB> y2 <TAB> name [<TAB> previous_map_id]
+ * The optional last column limits an entry to arriving from that map.
  * Leave x1..y2 empty for an entry that covers the whole map.
  * Lines starting with '#' are comments.
  */
@@ -55,15 +56,20 @@ private:
 	struct Area {
 		bool has_rect = false;
 		int x1 = 0, y1 = 0, x2 = 0, y2 = 0;
+		/** Only use this name when arriving from this map (0 = any) */
+		int prev_map = 0;
 		std::string name;
 	};
 
 	void LoadFile();
-	std::string Lookup(int map_id, int x, int y) const;
+	std::string Lookup(int map_id, int prev_map_id, int x, int y) const;
 	void Show(const std::string& name);
 
 	std::unordered_map<int, std::vector<Area>> areas;
 	bool load_attempted = false;
+
+	int last_map_id = 0;
+	int prev_map_id = 0;
 
 	std::string current_name;
 	BitmapRef bitmap;

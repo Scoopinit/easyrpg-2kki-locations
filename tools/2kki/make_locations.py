@@ -50,7 +50,7 @@ def wiki_wikitext(page):
     return data["parse"]["wikitext"]["*"]
 
 
-LINK_RE = re.compile(r"\[\[\s*2kki:([^\]|]+)(?:\|([^\]]+))?\]\]")
+LINK_RE = re.compile(r"\[\[\s*(?:Yume[ _])?2kki:([^\]|]+)(?:\|([^\]]+))?\]\]", re.IGNORECASE)
 
 
 def clean(text):
@@ -136,9 +136,9 @@ def main():
     config = json.loads(http_get(YNO_CONFIG))
     ignored = {int(x) for x in config.get("ignoredMapIds", [])}
 
-    entries = {}  # map_id -> list of (coords or None, name)
+    entries = {}  # map_id -> list of (coords or None, name, prev_map or None)
     for map_id, name in names.items():
-        entries[map_id] = [(None, name)]
+        entries[map_id] = [(None, name, None)]
 
     for key, value in config.get("mapLocations", {}).items():
         map_id = int(key)
@@ -148,6 +148,13 @@ def main():
             name = entry_name(item)
             if not name:
                 continue
+            # Name depends on the previous map: {"0415": ..., "else": ...}
+            if isinstance(item, dict) and "title" not in item and "coords" not in item:
+                for prev, value in item.items():
+                    if prev.isdigit():
+                        prev_name = entry_name(value)
+                        if prev_name:
+                            new.append((None, prev_name, int(prev)))
             coords = None
             if isinstance(item, dict) and isinstance(item.get("coords"), dict):
                 c = item["coords"]
@@ -155,8 +162,11 @@ def main():
                 x1, x2 = (0, 99999) if c["x1"] < 0 else (c["x1"], c["x2"])
                 y1, y2 = (0, 99999) if c["y1"] < 0 else (c["y1"], c["y2"])
                 coords = (x1, y1, x2, y2)
-            new.append((coords, name))
+            new.append((coords, name, None))
         if new:
+            # Unconditional entries first, so older cores that ignore the
+            # previous-map column still pick the default name
+            new.sort(key=lambda e: e[2] is not None)
             entries[map_id] = new
 
     for map_id in ignored:
@@ -166,16 +176,16 @@ def main():
     lines = [
         "# Yume 2kki location names for the EasyRPG location overlay",
         "# Sources: Yume Wiki Map IDs pages and ynoproject/ynolocations",
-        "# Format: map_id<TAB>x1<TAB>y1<TAB>x2<TAB>y2<TAB>name",
+        "# Format: map_id<TAB>x1<TAB>y1<TAB>x2<TAB>y2<TAB>name[<TAB>previous_map_id]",
     ]
     count = 0
     for map_id in sorted(entries):
-        for coords, name in entries[map_id]:
+        for coords, name, prev in entries[map_id]:
             name = name.replace("\t", " ").strip()
-            if coords:
-                lines.append("\t".join([str(map_id), *map(str, coords), name]))
-            else:
-                lines.append("\t".join([str(map_id), "", "", "", "", name]))
+            cols = [str(map_id), *(map(str, coords) if coords else ["", "", "", ""]), name]
+            if prev is not None:
+                cols.append(str(prev))
+            lines.append("\t".join(cols))
             count += 1
 
     with open(out_path, "w", encoding="utf-8", newline="\n") as f:

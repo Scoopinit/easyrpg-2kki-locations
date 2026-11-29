@@ -90,6 +90,9 @@ void LocationOverlay::LoadFile() {
 				area.y2 = std::stoi(fields[4]);
 				area.has_rect = true;
 			}
+			if (fields.size() >= 7 && !fields[6].empty()) {
+				area.prev_map = std::stoi(fields[6]);
+			}
 		} catch (...) {
 			continue;
 		}
@@ -101,17 +104,33 @@ void LocationOverlay::LoadFile() {
 	Output::Debug("LocationOverlay: loaded {} location entries", count);
 }
 
-std::string LocationOverlay::Lookup(int map_id, int x, int y) const {
+std::string LocationOverlay::Lookup(int map_id, int prev_id, int x, int y) const {
 	auto it = areas.find(map_id);
 	if (it == areas.end()) {
 		return {};
 	}
 
-	// Areas with coordinates win over the whole-map name
+	auto in_rect = [&](const Area& area) {
+		return !area.has_rect || (x >= area.x1 && x <= area.x2 && y >= area.y1 && y <= area.y2);
+	};
+
+	// 1. Entries for the map we came from
+	if (prev_id > 0) {
+		for (const auto& area : it->second) {
+			if (area.prev_map == prev_id && in_rect(area)) {
+				return area.name;
+			}
+		}
+	}
+
+	// 2. Areas with coordinates win over the whole-map name
 	const Area* fallback = nullptr;
 	for (const auto& area : it->second) {
+		if (area.prev_map != 0) {
+			continue;
+		}
 		if (area.has_rect) {
-			if (x >= area.x1 && x <= area.x2 && y >= area.y1 && y <= area.y2) {
+			if (in_rect(area)) {
 				return area.name;
 			}
 		} else if (!fallback) {
@@ -157,7 +176,13 @@ void LocationOverlay::Update() {
 		return;
 	}
 
-	std::string name = Lookup(Game_Map::GetMapId(), Main_Data::game_player->GetX(), Main_Data::game_player->GetY());
+	int map_id = Game_Map::GetMapId();
+	if (map_id != last_map_id) {
+		prev_map_id = last_map_id;
+		last_map_id = map_id;
+	}
+
+	std::string name = Lookup(map_id, prev_map_id, Main_Data::game_player->GetX(), Main_Data::game_player->GetY());
 	if (name != current_name) {
 		if (name.empty()) {
 			// Unknown spot: keep the last name stored for the toggle, but hide it
