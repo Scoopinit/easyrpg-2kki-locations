@@ -175,7 +175,10 @@ def main():
     # 3. Write
     lines = [
         "# Yume 2kki location names for the EasyRPG location overlay",
-        "# Sources: Yume Wiki Map IDs pages and ynoproject/ynolocations",
+        "# Sources: Yume Wiki Map IDs pages (https://yume.wiki/2kki/Map_IDs)",
+        "#          and ynoproject/ynolocations (https://github.com/ynoproject/ynolocations)",
+        "# License: CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/)",
+        "# Credit Yume Wiki and YNOproject; no commercial use; share alike.",
         "# Format: map_id<TAB>x1<TAB>y1<TAB>x2<TAB>y2<TAB>name[<TAB>previous_map_id]",
     ]
     count = 0

@@ -22,10 +22,21 @@ for people who play Yume 2kki offline in RetroArch.
 Re-run step 2 after 2kki updates to pick up new areas. Without
 `locations.txt` the core behaves exactly like normal EasyRPG.
 
-## Credits
+## Credits and licenses
 
-- [EasyRPG Player](https://github.com/EasyRPG/Player) (GPLv3). This fork is
-  GPLv3 as well.
-- Location data: [Yume Wiki](https://yume.wiki/2kki/Map_IDs) Map IDs pages
-  and [ynoproject/ynolocations](https://github.com/ynoproject/ynolocations).
-  Names are fetched at generation time, not stored in this repository.
+- **Code:** based on [EasyRPG Player](https://github.com/EasyRPG/Player),
+  licensed under the GNU GPL v3. This fork, including the location overlay
+  and the generator script, is GPLv3 as well.
+- **Location names** (`locations.txt`) are generated from:
+  - the [Yume Wiki](https://yume.wiki/2kki/Map_IDs) Map IDs pages, licensed
+    under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+  - [ynoproject/ynolocations](https://github.com/ynoproject/ynolocations),
+    by the YNOproject team
+
+  A generated `locations.txt` is shared under CC BY-NC-SA 4.0: credit
+  Yume Wiki and YNOproject, no commercial use, and share changes under the
+  same license. The names are not stored in this repository; they are
+  fetched each time the generator runs.
+
+Thanks to the Yume Wiki editors and the YNOproject team, whose work made
+this possible.
