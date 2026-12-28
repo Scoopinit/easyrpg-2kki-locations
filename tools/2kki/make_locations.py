@@ -175,6 +175,7 @@ def main():
     # 3. Write
     lines = [
         "# Yume 2kki location names for the EasyRPG location overlay",
+        f"# Generated: {time.strftime('%Y-%m-%d', time.gmtime())} (UTC) from the wiki and ynolocations as of that date",
         "# Sources: Yume Wiki Map IDs pages (https://yume.wiki/2kki/Map_IDs)",
         "#          and ynoproject/ynolocations (https://github.com/ynoproject/ynolocations)",
         "# License: CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/)",

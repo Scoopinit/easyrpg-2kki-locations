@@ -36,6 +36,13 @@ EasyRPG.
   sub-area name, and some names depend on where you came from, the same way
   YNO handles them.
 
+## Which 2kki version?
+
+Each release says which Yume 2kki version its `locations.txt` was made for,
+and the first lines of the file show the date it was generated. Areas added
+in newer 2kki versions show no name until the file is regenerated (and the
+Yume Wiki Map IDs pages list them).
+
 ## Known issues
 
 - Android 64-bit only for now.
