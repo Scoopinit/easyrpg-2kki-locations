@@ -37,14 +37,33 @@ jobs:
           # Placeholder: the FluidSynth package lists a program that isn't included
           mkdir -p buildscripts/android/arm64-v8a-toolchain/bin
           touch buildscripts/android/arm64-v8a-toolchain/bin/fluidsynth
-          
+
+      - name: Install the NDK version the libraries were built with
+        run: |
+          # The prebuilt libraries point to files inside the NDK on EasyRPG's
+          # build server. Install that same NDK version and link it to the
+          # path they expect.
+          NDK_REF=$(grep -rIhoE '/[^";[:space:]]*/android-sdk/ndk/[0-9][0-9.]*' buildscripts/android | head -1)
+          if [ -z "$NDK_REF" ]; then
+            echo "No NDK path found in the libraries, using the runner's latest NDK"
+            echo "NDK_PATH=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          NDK_VER="${NDK_REF##*/}"
+          echo "Libraries expect NDK $NDK_VER at $NDK_REF"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VER" > /dev/null
+          NDK_PATH="$ANDROID_HOME/ndk/$NDK_VER"
+          sudo mkdir -p "$(dirname "$NDK_REF")"
+          sudo ln -sfn "$NDK_PATH" "$NDK_REF"
+          echo "NDK_PATH=$NDK_PATH" >> "$GITHUB_ENV"
+
       - name: Configure
         run: |
           export EASYRPG_BUILDSCRIPTS="$PWD/buildscripts"
-          echo "Using NDK at: $ANDROID_NDK_LATEST_HOME"
+          echo "Using NDK at: $NDK_PATH"
           cmake --preset "$PRESET" \
             -DPLAYER_BUILD_LIBLCF=ON \
-            -DCMAKE_ANDROID_NDK="$ANDROID_NDK_LATEST_HOME" \
+            -DCMAKE_ANDROID_NDK="$NDK_PATH" \
             -DPLAYER_VERSION_APPEND=2kki-locations
 
       - name: Build
