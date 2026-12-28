@@ -1,3 +1,9 @@
+> **This is a fork for Yume 2kki players.** It adds YNO-style location
+> names to the EasyRPG libretro core for RetroArch. See
+> **[README-2KKI.md](README-2KKI.md)** for what it does, how to install it,
+> and credits. Downloads are on the [Releases](../../releases) page.
+> Everything below is the original EasyRPG Player README.
+
 # EasyRPG Player
 
 EasyRPG Player is a game interpreter to play RPG Maker 2000, 2003 and EasyRPG
