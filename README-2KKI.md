@@ -4,23 +4,52 @@ A fork of [EasyRPG Player](https://github.com/EasyRPG/Player) that shows the
 name of the area you're in, the way [YNOproject](https://ynoproject.net) does,
 for people who play Yume 2kki offline in RetroArch.
 
-- The name pops up when you enter a new area and fades after a few seconds.
-- Press **R3** (right stick click) to show it again, or to hide it.
-  You can remap it in EasyRPG's settings menu (Start → Input → *SHOW_LOCATION*).
-- Maps that contain several worlds use coordinate boxes, so you get the exact
-  sub-area name.
+> **Only works on 64-bit Android** (RetroArch with the EasyRPG core).
 
 ## Install
 
-1. **Core:** Actions → *Build Android libretro core* → Run workflow. Download
-   the `easyrpg_libretro_android-arm64` artifact, unzip it, then in RetroArch:
-   Main Menu → Load Core → Install or Restore a Core → pick the `.so`.
-2. **Names:** Actions → *Generate 2kki locations file* → Run workflow.
-   Download the `locations` artifact, unzip it, and put `locations.txt` in
-   your Yume 2kki game folder (next to `RPG_RT.ldb`).
+Download both files from the [Releases](../../releases) page and save them
+somewhere easy to reach, such as RetroArch's default `RetroArch/downloads`
+folder.
 
-Re-run step 2 after 2kki updates to pick up new areas. Without
-`locations.txt` the core behaves exactly like normal EasyRPG.
+**Part 1: the modded EasyRPG core**
+
+In RetroArch: **Main Menu → Load Core → Install or Restore a Core** → select
+`easyrpg_libretro_android.so`. This replaces your EasyRPG core.
+
+*To go back to the default core:* **Online Updater → Core Downloader →
+RPG Maker 2000/2003 (EasyRPG)**. It replaces the modded core.
+
+**Part 2: the location names file**
+
+Put `locations.txt` in your Yume 2kki game folder (usually named ゆめ2っき,
+next to `RPG_RT.ldb`). Without this file the core behaves exactly like normal
+EasyRPG.
+
+## How to use
+
+- If everything is installed correctly, names pop up automatically when you
+  enter a new area and fade after a few seconds.
+- Press **R3** to show the name again, or to hide it. You can remap it in
+  EasyRPG's settings (**Start → Input → SHOW_LOCATION**).
+- Maps that contain several worlds use coordinate boxes, so you get the exact
+  sub-area name, and some names depend on where you came from, the same way
+  YNO handles them.
+
+## Known issues
+
+- Android 64-bit only for now.
+- Some areas may show no name or the wrong name. Please report them in
+  [Issues](../../issues) with the area name, the map ID if you know it, and
+  the route you took.
+
+## Building it yourself
+
+Both files are built with GitHub Actions in this repository:
+
+- **Build Android libretro core** builds the core.
+- **Generate 2kki locations file** rebuilds `locations.txt` from Yume Wiki
+  and ynolocations. Run it after 2kki updates to pick up new areas.
 
 ## Credits and licenses
 
