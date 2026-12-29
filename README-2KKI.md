@@ -50,6 +50,25 @@ Yume Wiki Map IDs pages list them).
   [Issues](../../issues) with the area name, the map ID if you know it, and
   the route you took.
 
+## Transparency and safety
+
+This project was made with AI assistance (Anthropic's Claude) and tested by
+hand on Android. To make it easy to check what it does:
+
+- **Small, readable changes.** Compared to EasyRPG Player, this fork adds
+  `src/location_overlay.cpp` / `.h` (the name overlay), a new
+  `SHOW_LOCATION` button, a few lines to hook them in, the generator script
+  in `tools/2kki/`, and the build workflows. Everything else is upstream
+  EasyRPG code. You can see every change in the
+  [commit history](../../commits/master).
+- **Built in public.** Release files are built by GitHub Actions directly from
+  this repository's source, and the build logs are public.
+- **No network access, no file writing.** The added code only reads
+  `locations.txt` from the game folder and draws text on screen.
+
+If you're not comfortable installing a modified core, the original EasyRPG
+core keeps working as normal.
+
 ## Building it yourself
 
 Both files are built with GitHub Actions in this repository:
