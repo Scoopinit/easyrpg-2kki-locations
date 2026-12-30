@@ -66,6 +66,28 @@ hand on Android. To make it easy to check what it does:
 - **No network access, no file writing.** The added code only reads
   `locations.txt` from the game folder and draws text on screen.
 
+- **Pinned inputs.** The build only accepts the exact EasyRPG library
+  download it was checked with (by SHA-256 fingerprint), and stops if it
+  ever changes.
+- **Name length limits.** The overlay ignores overly long lines and shortens
+  overly long names, so an unusual `locations.txt` can't cause problems.
+
+### Checking your download
+
+Each release lists the SHA-256 checksum of its files, and every file is
+signed by GitHub as built by this repository's public workflow.
+
+- **Checksum:** compare the release's checksum with your file's (on Windows:
+  `certutil -hashfile easyrpg_libretro_android.so SHA256`).
+- **Build attestation:** with the [GitHub CLI](https://cli.github.com/), run
+  `gh attestation verify easyrpg_libretro_android.so --repo Scoopinit/easyrpg-2kki-locations`,
+  or see the repository's Attestations page.
+
+### Reviews welcome
+
+The changes are small and the code is open. If you know C++ and want to look
+it over, feedback is very welcome in [Issues](../../issues).
+
 If you're not comfortable installing a modified core, the original EasyRPG
 core keeps working as normal.
 

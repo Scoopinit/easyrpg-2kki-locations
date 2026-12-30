@@ -38,6 +38,24 @@ static constexpr auto fade_time = 1s;
 
 static constexpr const char* kLocationsFile = "locations.txt";
 
+// Safety limits, so a broken or unusual file can't use lots of memory
+static constexpr std::size_t kMaxLineLength = 1024;
+static constexpr std::size_t kMaxNameBytes = 120;
+static constexpr int kMaxEntries = 50000;
+
+/** Shortens a UTF-8 string to at most max_bytes without splitting a character. */
+static std::string TruncateUtf8(const std::string& text, std::size_t max_bytes) {
+	if (text.size() <= max_bytes) {
+		return text;
+	}
+	std::size_t cut = max_bytes;
+	// Step back over continuation bytes (10xxxxxx)
+	while (cut > 0 && (static_cast<unsigned char>(text[cut]) & 0xC0) == 0x80) {
+		--cut;
+	}
+	return text.substr(0, cut);
+}
+
 LocationOverlay::LocationOverlay() :
 	Drawable(Priority_Overlay + 90, Drawable::Flags::Global)
 {
@@ -59,8 +77,12 @@ void LocationOverlay::LoadFile() {
 		if (!line.empty() && line.back() == '\r') {
 			line.pop_back();
 		}
-		if (line.empty() || line[0] == '#') {
+		if (line.empty() || line[0] == '#' || line.size() > kMaxLineLength) {
 			continue;
+		}
+		if (count >= kMaxEntries) {
+			Output::Debug("LocationOverlay: stopped after {} entries", kMaxEntries);
+			break;
 		}
 
 		// Split on tabs (keeps empty fields)
@@ -79,7 +101,7 @@ void LocationOverlay::LoadFile() {
 		}
 
 		Area area;
-		area.name = fields[5];
+		area.name = TruncateUtf8(fields[5], kMaxNameBytes);
 		int map_id = 0;
 		try {
 			map_id = std::stoi(fields[0]);

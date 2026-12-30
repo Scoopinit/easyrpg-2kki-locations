@@ -7,6 +7,11 @@ name: Generate 2kki locations file
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+  id-token: write      # needed for build attestations
+  attestations: write
+
 jobs:
   generate:
     runs-on: ubuntu-latest
@@ -17,8 +22,38 @@ jobs:
       - name: Generate locations.txt
         run: python3 tools/2kki/make_locations.py locations.txt
 
+      - name: Compare with the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Newest release, including pre-releases
+          TAG=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1 --json tagName --jq '.[0].tagName' || true)
+          if [ -n "$TAG" ] && gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern locations.txt --output previous_locations.txt; then
+            echo "Comparing with release $TAG" | tee -a "$GITHUB_STEP_SUMMARY"
+            python3 tools/2kki/compare_locations.py previous_locations.txt locations.txt "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No earlier release with a locations.txt to compare with." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Fingerprint and attest locations.txt
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: locations.txt
+
+      - name: Write checksum
+        run: |
+          sha256sum locations.txt | tee locations.txt.sha256
+          {
+            echo "## locations.txt checksum (SHA-256)"
+            echo '```'
+            cat locations.txt.sha256
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload locations.txt
         uses: actions/upload-artifact@v4
         with:
           name: locations
-          path: locations.txt
+          path: |
+            locations.txt
+            locations.txt.sha256

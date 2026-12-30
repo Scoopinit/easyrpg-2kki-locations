@@ -7,12 +7,22 @@ name: Build Android libretro core
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+  id-token: write      # needed for build attestations
+  attestations: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
     env:
       PRESET: android-arm64-v8a-libretro-release
+      # SHA-256 of EasyRPG's prebuilt Android libraries we have checked and
+      # trust. If EasyRPG publishes new ones, the build stops; check the new
+      # download, then put its fingerprint here (it is printed in the log).
+      # Pinned: toolchain-android build #85 (2026-12-21)
+      TOOLCHAIN_SHA256: edf1d39330d6dd99f4a914d7ffb7b1e152c395ef6a849a3ca03bf805a4f5a075
 
     steps:
       - name: Check out code
@@ -30,6 +40,12 @@ jobs:
           mkdir -p buildscripts/android
           curl -fL -o android_toolchain.tar.gz \
             https://ci.easyrpg.org/job/toolchain-android/lastSuccessfulBuild/artifact/android_toolchain.tar.gz
+          ACTUAL=$(sha256sum android_toolchain.tar.gz | cut -d' ' -f1)
+          echo "Downloaded libraries fingerprint: $ACTUAL"
+          if [ "$ACTUAL" != "$TOOLCHAIN_SHA256" ]; then
+            echo "::error::EasyRPG's prebuilt libraries changed (expected $TOOLCHAIN_SHA256, got $ACTUAL). Check the new release on ci.easyrpg.org, then update TOOLCHAIN_SHA256 in this workflow."
+            exit 1
+          fi
           tar xzf android_toolchain.tar.gz -C buildscripts/android
           # Show the folder layout in the log, so we can fix paths if needed
           find buildscripts/android -maxdepth 3 -type d | head -60
@@ -75,8 +91,26 @@ jobs:
           cp "build/$PRESET/easyrpg_libretro.so" out/easyrpg_libretro_android.so
           ls -la out
 
+      - name: Fingerprint and attest the core
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: out/easyrpg_libretro_android.so
+
+      - name: Write checksum
+        run: |
+          cd out
+          sha256sum easyrpg_libretro_android.so | tee easyrpg_libretro_android.so.sha256
+          {
+            echo "## Core checksum (SHA-256)"
+            echo '```'
+            cat easyrpg_libretro_android.so.sha256
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload the core
         uses: actions/upload-artifact@v4
         with:
           name: easyrpg_libretro_android-arm64
-          path: out/easyrpg_libretro_android.so
+          path: |
+            out/easyrpg_libretro_android.so
+            out/easyrpg_libretro_android.so.sha256
